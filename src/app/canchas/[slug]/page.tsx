@@ -1,178 +1,249 @@
+import { CalendarX2, Clock3, MapPin, Medal, ShieldCheck, Sparkles, Star } from "lucide-react";
+import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CourtActions } from "@/components/CourtActions";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
-import { SearchInline } from "@/components/Search";
-import { courts } from "@/lib/data";
-
-const R = "/figma/reserva";
-
-const services = [
-  { icon: `${R}/83134.png`, w: 52, h: 33, label: "5 Canchas sinteticas" },
-  { icon: `${R}/00018.png`, w: 44, h: 55, label: "Torneos y Campeonatos" },
-  { icon: `${R}/43845.png`, w: 51, h: 49, label: "Estacionamiento" },
-  { icon: `${R}/fa304.png`, w: 59, h: 49, label: "Tienda" },
-  { icon: `${R}/d485a.png`, w: 39, h: 44, label: "Vestuario" },
-  { icon: `${R}/74624.png`, w: 37, h: 39, label: "Academia deportivas" },
-];
-
-const reviews = [
-  { name: "David Rodriguez", avatar: "/figma/home/95e86.png", stars: 5, when: "Hace 2 semanas" },
-  { name: "Felipe Salas", avatar: `${R}/0b08a.png`, stars: 4, when: "Hace un mes" },
-];
+import { HeartButton } from "@/components/favorites";
+import { AvailabilitySection, BookingCard, BookingProvider, MobileBookingBar } from "@/components/listing/Booking";
+import { Amenities, ReadMore, ShareButton } from "@/components/listing/Details";
+import { Gallery } from "@/components/listing/Gallery";
+import { Footer } from "@/components/site/Footer";
+import { Header } from "@/components/site/Header";
+import { PHOTOS, courts, ratingBreakdown, reviews } from "@/lib/data";
 
 export function generateStaticParams() {
   return courts.map((c) => ({ slug: c.slug }));
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const c = courts.find((x) => x.slug === slug);
+  return { title: c ? `${c.name} · ${c.district}` : "Cancha" };
+}
+
 function Stars({ n }: { n: number }) {
   return (
-    <span className="flex gap-[3px]" aria-label={`${n} de 5 estrellas`}>
-      {Array.from({ length: n }, (_, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={i} src="/figma/home/a454c.png" alt="" width={10} height={10} className="size-[10px]" />
+    <span className="flex gap-0.5" aria-label={`${n} de 5 estrellas`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star key={i} className={`size-2.5 ${i < n ? "fill-ink" : "fill-line"}`} strokeWidth={0} />
       ))}
     </span>
   );
 }
 
-function Icon({ src, w, h }: { src: string; w: number; h: number }) {
-  return (
-    <span className="grid w-[77px] shrink-0 place-items-center">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" width={w} height={h} style={{ width: w, height: h }} className="object-contain" />
-    </span>
-  );
-}
-
-export default async function CourtPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function CourtPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ dia?: string; hora?: string }>;
+}) {
   const { slug } = await params;
+  const { dia, hora } = await searchParams;
   const court = courts.find((c) => c.slug === slug);
   if (!court) notFound();
-  // El prototipo detalla una sola sede (Deportop Sede Javier Prado); se reutiliza su ficha.
-  const title = court.name.split(",")[0];
+  const rating = court.rating.toFixed(2).replace(/0$/, "");
+
+  const highlights = [
+    court.amenities.includes("estacionamiento")
+      ? { Icon: MapPin, title: "Llega sin complicaciones", text: "Estacionamiento gratuito en el mismo local." }
+      : { Icon: MapPin, title: "Fácil de encontrar", text: `En ${court.district}, cerca de avenidas principales.` },
+    court.amenities.includes("iluminacion")
+      ? { Icon: Sparkles, title: "Ideal para jugar de noche", text: "Iluminación LED en todas las canchas." }
+      : { Icon: Clock3, title: "Horario amplio", text: `Abierto de ${court.hours}.` },
+    { Icon: CalendarX2, title: "Cancelación flexible", text: "Cancela gratis hasta 24 horas antes del partido." },
+  ];
 
   return (
-    <>
-      <Header variant="user" center={<SearchInline />} hideHostLink />
-      <main className="mx-auto max-w-[1441px]">
-        {/* Encabezado de la cancha + reserva */}
-        <section className="px-4 pt-8 sm:px-6 lg:pl-[168px] lg:pr-[175px] lg:pt-[64px]">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-            <h1 className="text-[26px] font-semibold leading-[39px] sm:text-[32px]">{title}</h1>
-            <CourtActions />
-          </div>
-
-          <div className="mt-6 grid gap-8 lg:mt-[30px] lg:grid-cols-[500px_465px] lg:justify-between lg:gap-0">
-            <div className="relative aspect-square w-full overflow-hidden bg-grey-1 lg:w-[500px]">
-              <Image src="/figma/home/7f96f.png" alt={`Cancha de ${title}`} fill priority sizes="(min-width:1024px) 500px, 100vw" className="object-cover" />
+    <BookingProvider initialDay={dia} initialHour={hora}>
+      <Header mode="compact" auth="player" />
+      <main className="mx-auto max-w-[1120px] px-6 pb-28 md:px-10 lg:pb-16">
+        {/* Título */}
+        <div className="hidden pt-6 md:block">
+          <h1 className="text-[26px] font-semibold">{court.name}</h1>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <p className="flex flex-wrap items-center gap-x-1.5 text-sm">
+              <Star className="size-3.5 fill-ink" strokeWidth={0} />
+              <span className="font-semibold tabular">{rating}</span>
+              <span aria-hidden>·</span>
+              <a href="#resenas" className="font-semibold underline">{court.reviews} reseñas</a>
+              {court.badge === "Favorito de jugadores" && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span className="flex items-center gap-1"><Medal className="size-3.5" />Favorito de jugadores</span>
+                </>
+              )}
+              <span aria-hidden>·</span>
+              <a href="#ubicacion" className="font-semibold underline">{court.district}, Lima</a>
+            </p>
+            <div className="flex items-center gap-1">
+              <ShareButton title={court.name} />
+              <HeartButton slug={court.slug} name={court.name} variant="inline" />
             </div>
+          </div>
+        </div>
 
-            <aside className="h-fit rounded-[33px] bg-white px-[30px] pb-[46px] pt-[41px] shadow-card sm:px-[50px] lg:mt-[36px] lg:h-[374px] lg:w-[465px]">
-              <p className="flex items-baseline gap-[22px] pl-0 sm:-ml-[21px]">
-                <span className="text-[32px] font-semibold leading-[39px]">S/100</span>
-                <span className="text-[24px] font-medium text-[#6c6c6c]">noche</span>
+        <div className="mt-0 md:mt-6">
+          <Gallery images={court.images} name={court.name} slug={court.slug} />
+        </div>
+
+        <div className="mt-6 grid gap-x-20 md:mt-10 lg:grid-cols-[minmax(0,1fr)_372px]">
+          <div className="divide-y divide-line">
+            {/* Resumen */}
+            <section className="pb-8">
+              <h1 className="mb-2 text-[26px] font-semibold md:hidden">{court.name}</h1>
+              <h2 className="text-[22px] font-semibold">
+                Cancha de {court.sport.toLowerCase()} en {court.district}
+              </h2>
+              <p className="mt-1 text-ink-2">
+                {court.surface} · {court.amenities.includes("techada") ? "Techada" : "Al aire libre"} · Abierto {court.hours}
               </p>
-              <div className="mt-[30px] grid h-[79px] grid-cols-[183px_1fr] items-center rounded-[5px] border border-black bg-white shadow-card">
-                <button type="button" className="h-full rounded-l-[5px] pl-[26px] text-left transition-colors hover:bg-grey-1/60">
-                  <span className="block text-[24px] font-bold leading-[29px]">Dia</span>
-                  <span className="tabular block text-[20px] font-bold leading-[24px] text-[#8c8b8b]">15/03/2025</span>
-                </button>
-                <button type="button" className="h-full rounded-r-[5px] border-l border-black/70 pl-[20px] text-left transition-colors hover:bg-grey-1/60">
-                  <span className="block text-[24px] font-bold leading-[29px]">Hora</span>
-                  <span className="tabular block text-[20px] font-bold leading-[24px] text-[#8c8b8b]">08:00 pm</span>
-                </button>
-              </div>
-              <Link
-                href="/pago"
-                className="mt-[64px] ml-0 grid h-[75px] place-items-center rounded-[5px] bg-brand text-[24px] font-bold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.98] sm:ml-[8px]"
-              >
-                Reserva
-              </Link>
-            </aside>
-          </div>
-        </section>
-
-        <hr className="mx-4 mt-12 border-0 border-t-[1.5px] border-line-soft lg:mx-[81px] lg:mr-[88px] lg:mt-[63px] lg:mb-[1px]" />
-
-        {/* Descripción */}
-        <section className="px-4 sm:px-6 lg:px-0">
-          <h2 className="mt-10 text-[32px] font-medium leading-[49px] sm:text-[40px] lg:mt-[48px] lg:pl-[190px]">Descripcion</h2>
-          <div className="mt-6 grid gap-6 text-[18px] font-light sm:text-[24px] lg:mt-[39px] lg:grid-cols-[534px_1fr] lg:gap-y-[47px] lg:pl-[190px]">
-            <div className="flex items-center gap-[18px]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${R}/45db5.png`} alt="" width={63} height={47} className="h-[47px] w-[63px] object-contain" />
-              <span>Futbol 7</span>
-            </div>
-            <div className="flex items-center gap-[21px]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${R}/a2aa1.png`} alt="" width={30} height={47} className="h-[47px] w-[30px] object-contain" />
-              <span>Av. Javier Prado Este 5849, La Molina. Lima. Perú</span>
-            </div>
-            <div className="flex items-center gap-[26px] lg:col-span-2 lg:pl-[9px]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${R}/a7acd.png`} alt="" width={46} height={44} className="h-[44px] w-[46px] object-contain" />
-              <p className="leading-[29px]">
-                Lunes a Sabado: 08:00 a 12:00 hs.
-                <br />
-                Domingo: 10:00 a 10:00 hs.
+              <p className="mt-2 flex items-center gap-1 text-sm font-semibold md:hidden">
+                <Star className="size-3.5 fill-ink" strokeWidth={0} /> {rating} · <a href="#resenas" className="underline">{court.reviews} reseñas</a>
               </p>
-            </div>
-          </div>
-
-          <h2 className="mt-12 text-[32px] font-medium leading-[49px] sm:text-[40px] lg:mt-[44px] lg:pl-[196px] lg:pt-[9px]">Servicios del club</h2>
-          <ul className="mt-6 grid gap-y-6 text-[18px] font-light sm:grid-cols-2 sm:text-[24px] lg:mt-[39px] lg:grid-cols-[690px_1fr] lg:gap-y-[22px] lg:pl-[186px]">
-            {services.map((s) => (
-              <li key={s.label} className="flex min-h-[55px] items-center gap-[6px]">
-                <Icon src={s.icon} w={s.w} h={s.h} />
-                <span>{s.label}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <hr className="mx-4 mt-12 border-0 border-t-2 border-line-strong lg:ml-[97px] lg:mr-[85px] lg:mt-[48px]" />
-
-        {/* Comentarios */}
-        <section className="px-4 sm:px-6 lg:pl-[84px] lg:pr-[100px]">
-          <h2 className="mt-10 text-[32px] font-semibold leading-[49px] sm:text-[40px] lg:ml-[21px] lg:mt-[46px]">Comentarios</h2>
-          <div className="mt-8 grid gap-10 md:grid-cols-2 lg:mt-[37px] lg:grid-cols-[718px_1fr] lg:gap-0">
-            {reviews.map((r) => (
-              <article key={r.name} className="flex gap-[20px] lg:gap-[36px]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={r.avatar} alt="" width={66} height={66} className="size-[66px] shrink-0 rounded-full object-cover" />
-                <div className="pt-[4px]">
-                  <h3 className="text-[22px] font-medium leading-[29px] sm:text-[24px]">{r.name}</h3>
-                  <p className="text-[14px] font-light leading-[18px]">La Molina, Lima</p>
-                  <p className="mt-[6px] flex items-center gap-[6px]">
-                    <Stars n={r.stars} />
-                    <span className="text-[10px] font-medium">.</span>
-                    <span className="text-[10px] font-semibold">{r.when}</span>
+              {court.badge === "Favorito de jugadores" && (
+                <div className="mt-6 flex items-center gap-4 rounded-2xl border border-line p-5">
+                  <Medal className="size-8 shrink-0 text-brand" strokeWidth={1.6} />
+                  <p className="flex-1 font-semibold leading-snug">
+                    Favorito de jugadores
+                    <span className="block text-sm font-normal text-ink-2">Una de las canchas mejor valoradas de GoPoint.</span>
                   </p>
-                  <p className="mt-[14px] max-w-[434px] text-[18px] leading-[27px] sm:text-[22px]">
-                    Estado de la cancha impecable, con servicos bien limpios y personal adecuado. Me encanto el lugar.
+                  <p className="text-center">
+                    <span className="block text-[22px] font-semibold tabular">{rating}</span>
+                    <Stars n={5} />
                   </p>
                 </div>
+              )}
+            </section>
+
+            {/* Socio */}
+            <section className="flex items-center gap-5 py-6">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/figma/home/95e86.png" alt="" width={44} height={44} className="size-11 rounded-full object-cover" />
+              <div>
+                <p className="font-semibold">Administrada por {court.host}</p>
+                <p className="text-sm text-ink-2">
+                  Socio verificado · {court.hostYears} {court.hostYears === 1 ? "año" : "años"} en GoPoint
+                </p>
+              </div>
+            </section>
+
+            {/* Destacados */}
+            <section className="space-y-6 py-8">
+              {highlights.map(({ Icon, title, text }) => (
+                <div key={title} className="flex gap-6">
+                  <Icon className="mt-0.5 size-6 shrink-0" strokeWidth={1.6} />
+                  <div>
+                    <p className="font-semibold">{title}</p>
+                    <p className="text-sm text-ink-2">{text}</p>
+                  </div>
+                </div>
+              ))}
+            </section>
+
+            <section className="py-8">
+              <ReadMore text={court.description} title="Acerca de esta cancha" />
+            </section>
+
+            <section className="py-10">
+              <h2 className="text-[22px] font-semibold">Lo que ofrece este lugar</h2>
+              <Amenities items={court.amenities} />
+            </section>
+
+            <div id="horarios" className="scroll-mt-24">
+              <AvailabilitySection court={court} />
+            </div>
+          </div>
+
+          {/* Tarjeta de reserva */}
+          <aside className="hidden lg:block">
+            <div className="sticky top-[112px] pb-10">
+              <BookingCard court={court} />
+              <p className="mt-6 flex items-center justify-center gap-2 text-sm text-ink-2">
+                <ShieldCheck className="size-4" />
+                Pago protegido con tarjeta, Yape o Plin
+              </p>
+            </div>
+          </aside>
+        </div>
+
+        {/* Reseñas */}
+        <section id="resenas" className="scroll-mt-24 border-t border-line py-12">
+          <h2 className="flex items-center gap-2 text-[22px] font-semibold">
+            <Star className="size-5 fill-ink" strokeWidth={0} />
+            <span className="tabular">{rating}</span> · {court.reviews} reseñas
+          </h2>
+          <dl className="mt-8 grid gap-x-20 gap-y-4 sm:grid-cols-2">
+            {ratingBreakdown.map((r) => (
+              <div key={r.label} className="flex items-center justify-between gap-4">
+                <dt>{r.label}</dt>
+                <dd className="flex w-1/2 items-center gap-3">
+                  <span className="h-1 flex-1 overflow-hidden rounded-full bg-line">
+                    <span className="block h-full rounded-full bg-ink" style={{ width: `${(r.value / 5) * 100}%` }} />
+                  </span>
+                  <span className="w-7 text-right text-xs font-semibold tabular">{r.value.toFixed(1)}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-12 grid gap-x-20 gap-y-10 md:grid-cols-2">
+            {reviews.map((r) => (
+              <article key={r.name}>
+                <div className="flex items-center gap-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={r.avatar} alt="" width={48} height={48} className="size-12 rounded-full object-cover" />
+                  <div>
+                    <p className="font-semibold">{r.name}</p>
+                    <p className="text-sm text-ink-2">{r.place}</p>
+                  </div>
+                </div>
+                <p className="mt-3 flex items-center gap-2 text-sm">
+                  <Stars n={r.stars} />
+                  <span aria-hidden>·</span>
+                  <span className="font-semibold">{r.when}</span>
+                </p>
+                <p className="mt-2 max-w-[65ch] leading-relaxed">{r.text}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <hr className="mx-4 mt-12 border-0 border-t-2 border-line-strong lg:ml-[87px] lg:mr-[95px] lg:mt-[99px]" />
+        {/* Ubicación */}
+        <section id="ubicacion" className="scroll-mt-24 border-t border-line py-12">
+          <h2 className="text-[22px] font-semibold">A dónde irás</h2>
+          <p className="mt-2">{court.address}, Lima</p>
+          <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-2xl bg-surface-3 md:aspect-[21/9]">
+            <Image src={PHOTOS.mapa} alt={`Mapa con la ubicación de ${court.name}`} fill sizes="(min-width: 1120px) 1040px, 100vw" className="object-cover" />
+            <span className="absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-brand/20">
+              <span className="grid size-10 place-items-center rounded-full bg-brand text-white shadow-card">
+                <MapPin className="size-5" strokeWidth={2.2} />
+              </span>
+            </span>
+          </div>
+        </section>
 
-        {/* Mapa */}
-        <section className="px-4 pb-[50px] sm:px-6 lg:px-[128px]">
-          <h2 className="mt-10 text-[32px] font-medium leading-[49px] sm:text-[40px] lg:ml-[117px] lg:mt-[50px]">A donde iras</h2>
-          <p className="mt-[14px] text-[20px] leading-[29px] sm:text-[24px] lg:ml-[107px]">Av. Javier Prado Este 5849</p>
-          <div className="relative mt-[27px] aspect-[1176/511] w-full overflow-hidden rounded-[28px] sm:rounded-[52px]">
-            <Image src={`${R}/c4f0c.png`} alt="Mapa con la ubicación de Deportop Sede Javier Prado" fill sizes="(min-width:1024px) 1176px, 100vw" className="object-cover" />
+        {/* Cosas que debes saber */}
+        <section className="border-t border-line py-12">
+          <h2 className="text-[22px] font-semibold">Cosas que debes saber</h2>
+          <div className="mt-6 grid gap-8 md:grid-cols-3">
+            {[
+              { t: "Reglas de la cancha", items: ["Llega 10 minutos antes", "Solo zapatillas o chimpunes de caucho", "Máximo 14 jugadores por reserva"] },
+              { t: "Seguridad", items: ["Vigilancia en el estacionamiento", "Botiquín de primeros auxilios", "Zona de casilleros"] },
+              { t: "Política de cancelación", items: ["Cancelación gratuita hasta 24 h antes", "Después se cobra el 50 %", "Cambios de hora sin costo, según disponibilidad"] },
+            ].map((b) => (
+              <div key={b.t}>
+                <h3 className="font-semibold">{b.t}</h3>
+                <ul className="mt-3 space-y-2 text-ink-2">
+                  {b.items.map((i) => (
+                    <li key={i}>{i}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </section>
       </main>
-      <div className="border-t border-[#b7b7b7]" />
       <Footer />
-    </>
+      <MobileBookingBar court={court} />
+    </BookingProvider>
   );
 }

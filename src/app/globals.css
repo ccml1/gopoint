@@ -1,89 +1,55 @@
 @import "tailwindcss";
 
-/* Tokens tomados del prototipo de Figma (GoPoint) */
+/*
+ * GoPoint — sistema visual.
+ * Canon de marketplace de reservas (vara de calidad: Airbnb) con identidad GoPoint:
+ * blanco, tinta casi negra, un solo acento verde para acciones y selección.
+ */
 @theme {
-  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
+  /* Tinta y superficies */
+  --color-ink: #222222;
+  --color-ink-2: #6a6a6a;
+  --color-ink-3: #929292;
+  --color-line: #dddddd;
+  --color-line-soft: #ebebeb;
+  --color-surface: #ffffff;
+  --color-surface-2: #f7f7f7;
+  --color-surface-3: #f0f0f0;
+
+  /* Marca */
   --color-brand: #167403;
-  --color-brand-strong: #048304;
-  --color-brand-btn: #1e8a08;
-  --color-brand-bright: #1ba200;
-  --color-ink: #1b1b1b;
-  --color-ink-muted: #716d6d;
-  --color-placeholder: #979797;
-  --color-meta: #a3a3a3;
-  --color-line: #dedede;
-  --color-line-soft: #d5d5d5;
-  --color-line-strong: #bebebe;
-  --color-grey-1: #ebebeb;
-  --color-danger: #c00f0c;
+  --color-brand-600: #1b8a06;
+  --color-brand-700: #0f5c02;
+  --color-brand-50: #eef7ea;
+  --color-brand-100: #dcefd4;
 
-  --shadow-pop: 4px 4px 7.5px rgba(0, 0, 0, 0.25);
-  --shadow-card: 0 4px 4px rgba(0, 0, 0, 0.25);
-  --shadow-soft: 0 8px 8px rgba(0, 0, 0, 0.08);
+  /* Estados */
+  --color-danger: #c1121f;
+  --color-danger-50: #fdecee;
+  --color-warning: #b26a00;
+  --color-warning-50: #fff4e0;
+  --color-success: #167403;
+
+  /* Elevación (solo elementos flotantes) */
+  --shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-float: 0 6px 20px rgba(0, 0, 0, 0.18);
+  --shadow-card: 0 6px 16px rgba(0, 0, 0, 0.12);
+  --shadow-sheet: 0 -8px 28px rgba(0, 0, 0, 0.16);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  --animate-pop: pop-in 200ms var(--ease-out-expo) both;
+  --animate-sheet: sheet-up 380ms var(--ease-out-expo) both;
+  --animate-fade: fade-in 200ms ease-out both;
 }
 
-@layer base {
-  html {
-    -webkit-text-size-adjust: 100%;
-    text-rendering: optimizeLegibility;
-  }
-
-  body {
-    background: #fff;
-    color: #000;
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-  }
-
-  ::selection {
-    background: color-mix(in srgb, var(--color-brand) 22%, transparent);
-    color: #000;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--color-brand);
-    outline-offset: 3px;
-    border-radius: 6px;
-  }
-
-  input,
-  select,
-  textarea {
-    caret-color: var(--color-brand);
-  }
-
-  a {
-    text-underline-offset: 3px;
-  }
-
-  button:not(:disabled),
-  [role="button"] {
-    cursor: pointer;
-  }
-
-  * {
-    scrollbar-color: var(--color-line-strong) transparent;
-  }
-}
-
-@layer utilities {
-  .text-shadow-brand {
-    text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
-  }
-
-  .tabular {
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-/* Entrada suave de los popovers (menús, buscador). */
 @keyframes pop-in {
   from {
     opacity: 0;
-    transform: translateY(-6px) scale(0.98);
+    transform: translateY(-4px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -91,23 +57,142 @@
   }
 }
 
-.animate-pop {
-  animation: pop-in 220ms var(--ease-out-expo) both;
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-brand-100);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    caret-color: var(--color-brand);
+    font: inherit;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  button:not(:disabled),
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+
+  * {
+    scrollbar-color: #c4c4c4 transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Respuesta inmediata al presionar (apple-design §1). */
+  .press {
+    transition: transform 120ms var(--ease-out-quart);
+  }
+  .press:active {
+    transform: scale(0.96);
+  }
+
+  .bg-brand-gradient {
+    background-image: linear-gradient(90deg, #1f9d0f 0%, #167403 55%, #0f5c02 100%);
+  }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: #fff;
+    backdrop-filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-pop {
-    animation: none;
+  html {
+    scroll-behavior: auto;
   }
   *,
   *::before,
   *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* Formularios del flujo de pago: Figma usa SF Pro (fuente del sistema de Apple). */
-@utility font-sf {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", sans-serif;
-  letter-spacing: -0.43px;
 }

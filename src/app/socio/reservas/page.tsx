@@ -1,94 +1,109 @@
-import { IconChevron, IconPlus, IconSearch } from "@/components/socio/icons";
+"use client";
 
-const hours = ["08 : 00", "09 : 00", "10 : 00", "11 : 00", "12 : 00"];
-type Slot = { who: string; time: string; tone: string } | null;
-// [hora][cancha]
-const grid: Slot[][] = [
-  [{ who: "Anthony Rodriguez", time: "08:00 - 09:00 a.m.", tone: "bg-[#d6fbcf]" }, null, null],
-  [{ who: "Anthony Rodriguez", time: "08:00 - 09:00 a.m.", tone: "bg-[#d6fbcf]" }, null, null],
-  [null, { who: "Felipe Caceres", time: "10:00 - 11:00 a.m.", tone: "bg-[#fdf3c2]" }, null],
-  [null, { who: "Felipe Caceres", time: "10:00 - 11:00 a.m.", tone: "bg-[#fdf3c2]" }, null],
-  [null, null, { who: "Bryan Angulo", time: "12:00 - 01:00 p.m.", tone: "bg-[#fbc5c5]" }],
-];
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { useState } from "react";
+import { PageTitle } from "@/components/socio/ui";
+import { buttonClass } from "@/components/ui/Button";
 
-const control =
-  "h-[34px] rounded-[6px] border border-[#8a8a8a] bg-white pl-[14px] text-[16px] outline-none transition-shadow focus:border-brand focus:shadow-[0_0_0_3px_rgba(22,116,3,0.15)]";
+const hours = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00"];
+const canchas = ["Cancha 1", "Cancha 2", "Cancha 3"];
+type Slot = { who: string; time: string; status: "Confirmado" | "Pendiente" | "Cancelado" };
+const bookings: Record<string, Slot> = {
+  "0-0": { who: "Anthony Rodríguez", time: "08:00 – 09:00", status: "Confirmado" },
+  "1-0": { who: "Anthony Rodríguez", time: "09:00 – 10:00", status: "Confirmado" },
+  "2-1": { who: "Felipe Cáceres", time: "10:00 – 11:00", status: "Pendiente" },
+  "3-1": { who: "Felipe Cáceres", time: "11:00 – 12:00", status: "Pendiente" },
+  "4-2": { who: "Bryan Angulo", time: "12:00 – 13:00", status: "Cancelado" },
+};
+const tone = {
+  Confirmado: "bg-brand-50 border-brand/30 text-brand-700",
+  Pendiente: "bg-warning-50 border-warning/30 text-warning",
+  Cancelado: "bg-danger-50 border-danger/30 text-danger line-through decoration-1",
+};
 
-export default function ReservasSocioPage() {
+export default function SocioReservas() {
+  const [filter, setFilter] = useState("Todas");
+  const [day, setDay] = useState(3);
+  const cols = filter === "Todas" ? canchas : [filter];
   return (
-    <div className="lg:pb-[60px] lg:pl-[148px] lg:pr-[150px] lg:pt-[32px]">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[32px] font-bold leading-[48px] text-brand sm:text-[40px]">Reservas</h1>
-        <button
-          type="button"
-          className="flex h-[54px] items-center gap-[10px] rounded-[6px] bg-brand px-[24px] text-[20px] font-medium text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.98] lg:mt-[10px] lg:w-[226px]"
-        >
-          <IconPlus />
-          Nueva reserva
-        </button>
+    <>
+      <PageTitle
+        title="Reservas"
+        subtitle="Calendario del día por cancha."
+        action={
+          <button type="button" className={buttonClass("dark", "md")}>
+            <Plus className="size-4" strokeWidth={2.6} /> Nueva reserva
+          </button>
+        }
+      />
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          <button type="button" aria-label="Día anterior" onClick={() => setDay((d) => Math.max(1, d - 1))} className="press grid size-9 place-items-center rounded-full border border-line hover:border-ink">
+            <ChevronLeft className="size-4" strokeWidth={2.4} />
+          </button>
+          <p className="min-w-44 text-center font-semibold">Jueves {day} de abril</p>
+          <button type="button" aria-label="Día siguiente" onClick={() => setDay((d) => Math.min(30, d + 1))} className="press grid size-9 place-items-center rounded-full border border-line hover:border-ink">
+            <ChevronRight className="size-4" strokeWidth={2.4} />
+          </button>
+        </div>
+        <div role="tablist" aria-label="Filtrar por cancha" className="flex gap-2 overflow-x-auto no-scrollbar">
+          {["Todas", ...canchas].map((c) => (
+            <button
+              key={c}
+              type="button"
+              role="tab"
+              aria-selected={filter === c}
+              onClick={() => setFilter(c)}
+              className={`press h-9 shrink-0 rounded-full border px-4 text-sm font-semibold ${filter === c ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-x-[46px] gap-y-3 lg:mt-[12px]">
-        <div className="relative">
-          <label htmlFor="cancha" className="sr-only">Cancha</label>
-          <select id="cancha" className={`${control} w-[168px] appearance-none`}>
-            <option>Todos</option>
-            <option>Cancha 1</option>
-            <option>Cancha 2</option>
-            <option>Cancha 3</option>
-          </select>
-          <IconChevron size={18} className="pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2" />
-        </div>
-        <div className="relative">
-          <label htmlFor="fecha" className="sr-only">Fecha</label>
-          <select id="fecha" className={`${control} w-[168px] appearance-none`}>
-            <option>03/04/2025</option>
-            <option>04/04/2025</option>
-          </select>
-          <IconChevron size={18} className="pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2" />
-        </div>
-        <div className="relative">
-          <label htmlFor="buscar" className="sr-only">Buscar</label>
-          <input id="buscar" placeholder="Buscar" className={`${control} w-[168px] pr-9 placeholder:text-black`} />
-          <IconSearch size={16} className="pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2" />
-        </div>
-      </div>
-
-      <div className="mt-6 overflow-x-auto lg:mt-[38px]">
-        <table className="w-full min-w-[760px] border-separate border-spacing-0 overflow-hidden rounded-[10px] border border-[#d9d9d9] text-center">
+      <div className="mt-6 overflow-x-auto rounded-2xl border border-line">
+        <table className="w-full min-w-[640px] border-collapse text-left">
           <thead>
-            <tr className="text-[20px]">
-              <th className="h-[56px] w-[152px] border-b border-r border-[#d9d9d9] font-normal">Hora</th>
-              {["Cancha 1", "Cancha 2", "Cancha 3"].map((c, i) => (
-                <th key={c} className={`border-b border-[#d9d9d9] font-normal ${i < 2 ? "border-r" : ""}`}>
-                  {c}
-                </th>
+            <tr className="border-b border-line bg-surface-2 text-sm">
+              <th className="w-24 px-4 py-3 font-semibold">Hora</th>
+              {cols.map((c) => (
+                <th key={c} className="border-l border-line px-4 py-3 font-semibold">{c}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {hours.map((h, r) => (
-              <tr key={h}>
-                <td className={`tabular h-[90px] border-r border-[#d9d9d9] text-[24px] font-medium ${r < 4 ? "border-b" : ""}`}>{h}</td>
-                {grid[r].map((slot, c) => (
-                  <td
-                    key={c}
-                    className={`relative border-[#d9d9d9] ${r < 4 ? "border-b" : ""} ${c < 2 ? "border-r" : ""} ${slot?.tone ?? ""}`}
-                  >
-                    {slot && (
-                      <button type="button" className="absolute inset-0 flex flex-col items-center justify-center transition-[filter] hover:brightness-95">
-                        <span className="absolute left-[8px] top-[6px] text-[9px]">Jue. 03 de Abril</span>
-                        <span className="text-[10px]">{slot.time}</span>
-                        <span className="mt-[4px] text-[16px] font-bold">{slot.who}</span>
-                      </button>
-                    )}
-                  </td>
-                ))}
+              <tr key={h} className="border-b border-line-soft last:border-0">
+                <td className="px-4 py-3 align-top text-sm font-semibold tabular text-ink-2">{h}</td>
+                {cols.map((c) => {
+                  const slot = bookings[`${r}-${canchas.indexOf(c)}`];
+                  return (
+                    <td key={c} className="h-20 border-l border-line-soft p-1.5 align-top">
+                      {slot ? (
+                        <button type="button" className={`press h-full w-full rounded-xl border p-2.5 text-left transition-[filter] hover:brightness-95 ${tone[slot.status]}`}>
+                          <span className="block text-sm font-semibold">{slot.who}</span>
+                          <span className="block text-xs opacity-80 tabular">{slot.time} · {slot.status}</span>
+                        </button>
+                      ) : (
+                        <button type="button" aria-label={`Reservar ${c} a las ${h}`} className="group grid h-full w-full place-items-center rounded-xl text-ink-3 transition-colors hover:bg-surface-2">
+                          <Plus className="size-4 opacity-0 transition-opacity group-hover:opacity-100" />
+                        </button>
+                      )}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-    </div>
+      <p className="mt-4 flex flex-wrap gap-4 text-sm text-ink-2">
+        {(["Confirmado", "Pendiente", "Cancelado"] as const).map((s) => (
+          <span key={s} className="flex items-center gap-2"><span className={`size-3 rounded border ${tone[s]}`} />{s}</span>
+        ))}
+      </p>
+    </>
   );
 }

@@ -1,88 +1,94 @@
+import { CalendarDays, MapPin, Plus, Trophy } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { FilterSelect, LevelBadge, SearchBox, greenBtn } from "@/components/community";
-import { Header } from "@/components/Header";
-import { user } from "@/lib/data";
+import { ActionButton, ExploreToolbar, LevelBadge } from "@/components/community";
+import { PageShell } from "@/components/site/PageShell";
+import { buttonClass } from "@/components/ui/Button";
+import { PHOTOS } from "@/lib/data";
 
-export const metadata = { title: "Explorar Torneos · GoPoint" };
+export const metadata = { title: "Torneos" };
 
 const torneos = [
-  { name: "Torneo 1", address: "Abraham Valdelomar 111. Santa Anita", level: "Avanzado", when: "Disponible hoy: 4:00pm - 10:00pm", prize: "S/ 2000.00" },
-  { name: "Torneo 2", address: "Abraham Valdelomar 111. Santa Anita", level: "Intermedio", when: "Disponible hoy: 2:00pm - 8:00pm", prize: "S/ 1000.00" },
-  { name: "Torneo 3", address: "Jiron Cusco 1314. Callao", level: "Intermedio", when: "Disponible hoy: 5:00pm - 10:00pm", prize: "S/ 800.00" },
+  { name: "Copa La Molina", address: "Abraham Valdelomar 111, Santa Anita", level: "Avanzado", when: "Hoy, 4:00 p. m. – 10:00 p. m.", prize: "S/ 2,000", img: PHOTOS.hinchas },
+  { name: "Liga Nocturna", address: "Abraham Valdelomar 111, Santa Anita", level: "Intermedio", when: "Hoy, 2:00 p. m. – 8:00 p. m.", prize: "S/ 1,000", img: PHOTOS.noche },
+  { name: "Torneo Relámpago", address: "Jirón Cusco 1314, Callao", level: "Intermedio", when: "Hoy, 5:00 p. m. – 10:00 p. m.", prize: "S/ 800", img: PHOTOS.atardecer },
 ];
 
 const ranking = [
-  { n: "#01", team: "Equipo Rayo", pts: "45 PTS", tone: "text-[#ece64a]" },
-  { n: "#02", team: "Equipo Titanes", pts: "41 PTS", tone: "text-[#b9b9b9]" },
-  { n: "#03", team: "Equipo Vanguardia", pts: "40 PTS", tone: "text-[#e5961d]" },
-  { n: "#04", team: "Los Invencibles", pts: "35 PTS", tone: "" },
-  { n: "#05", team: "Equipo Fénix", pts: "34 PTS", tone: "" },
-  { n: "#06", team: "Equipo Centinelas", pts: "32 PTS", tone: "" },
-  { n: "#07", team: "Los Dragones", pts: "28 PTS", tone: "" },
+  { team: "Equipo Rayo", pts: 45 },
+  { team: "Equipo Titanes", pts: 41 },
+  { team: "Equipo Vanguardia", pts: 40 },
+  { team: "Los Invencibles", pts: 35 },
+  { team: "Equipo Fénix", pts: 34 },
+  { team: "Equipo Centinelas", pts: 32 },
+  { team: "Los Dragones", pts: 28 },
 ];
+const medal = ["bg-[#e8c547] text-ink", "bg-[#c9c9c9] text-ink", "bg-[#d9904a] text-white"];
 
 export default function TorneosPage() {
   return (
-    <>
-      <Header variant="user" active="/torneos" showName={false} />
-      <main className="mx-auto grid max-w-[1441px] gap-12 px-4 pb-16 pt-8 sm:px-6 lg:grid-cols-[1012px_1fr] lg:gap-0 lg:pl-[48px] lg:pr-[29px] lg:pt-[34px]">
-        <section className="lg:pr-[46px]">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h1 className="text-[32px] font-medium leading-[49px] text-brand sm:text-[40px] lg:ml-[31px]">Explorar Torneos</h1>
-            <Link href="/torneos/crear" className={`${greenBtn} h-[52px] w-[186px] lg:mr-[-8px]`}>
-              Crear torneo
+    <PageShell>
+      <main className="mx-auto grid max-w-[1280px] gap-10 [&>*]:min-w-0 px-6 py-10 md:px-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16 lg:py-14">
+        <section>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="text-[32px] font-bold tracking-[-0.025em]">Torneos</h1>
+              <p className="mt-1 text-ink-2">Inscribe a tu equipo y compite por premios.</p>
+            </div>
+            <Link href="/torneos/crear" className={buttonClass("dark", "md")}>
+              <Plus className="size-4" strokeWidth={2.6} /> Crear torneo
             </Link>
           </div>
-          <SearchBox id="buscar-torneo" placeholder="Busca por nombre" className="mt-[28px] [&_input]:placeholder:text-black" />
-          <div className="mt-[10px] grid grid-cols-3 gap-[12px] md:grid-cols-[240px_240px_240px] md:gap-x-[36px] md:[&>*:nth-child(3)]:ml-[16px]">
-            <FilterSelect id="nivel" label="Nivel de juego" options={["Principiante", "Intermedio", "Avanzado"]} />
-            <FilterSelect id="dia" label="Hoy" options={["Mañana", "Esta semana"]} />
-            <FilterSelect id="premio" label="Prize Pool" options={["Mayor a S/ 1000", "Menor a S/ 1000"]} />
-          </div>
-
-          <ul className="mt-[34px] space-y-[18px]">
+          <ExploreToolbar
+            placeholder="Busca un torneo por nombre"
+            filters={[
+              { label: "Nivel", options: ["Principiante", "Intermedio", "Avanzado"] },
+              { label: "Fecha", options: ["Hoy", "Esta semana", "Este mes"] },
+              { label: "Premio", options: ["Más de S/ 1,000", "Hasta S/ 1,000"] },
+            ]}
+          />
+          <ul className="mt-8 space-y-4">
             {torneos.map((t) => (
-              <li
-                key={t.name}
-                className="grid grid-cols-[56px_1fr] items-center gap-x-4 gap-y-3 rounded-[4px] border border-black px-[14px] py-[10px] md:h-[90px] md:grid-cols-[70px_316px_300px_1fr_134px] md:gap-x-0 md:py-0 md:pr-[8px]"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={user.avatar} alt="" width={70} height={70} className="size-[56px] rounded-full object-cover md:size-[70px]" />
-                <div className="md:pl-[35px]">
-                  <p className="text-[22px] font-medium leading-[29px] sm:text-[24px]">{t.name}</p>
-                  <p className="mt-[4px] text-[14px] leading-[17px]">{t.address}</p>
+              <li key={t.name} className="flex flex-col gap-4 rounded-2xl border border-line p-4 transition-shadow hover:shadow-card sm:flex-row sm:items-center">
+                <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl sm:aspect-square sm:w-28">
+                  <Image src={t.img} alt="" fill sizes="112px" className="object-cover" />
                 </div>
-                <div className="col-span-2 md:col-span-1">
-                  <LevelBadge level={t.level} />
-                  <p className="mt-[6px] text-[16px] leading-[20px] md:whitespace-nowrap">{t.when}</p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-lg font-semibold">{t.name}</h2>
+                    <LevelBadge level={t.level} />
+                  </div>
+                  <ul className="mt-2 space-y-1 text-sm text-ink-2">
+                    <li className="flex items-center gap-2"><MapPin className="size-4" />{t.address}</li>
+                    <li className="flex items-center gap-2"><CalendarDays className="size-4" />{t.when}</li>
+                  </ul>
                 </div>
-                <div className="text-center text-[16px] leading-[25px]">
-                  <p>Prize Pool</p>
-                  <p className="tabular">{t.prize}</p>
+                <div className="flex items-center justify-between gap-6 sm:flex-col sm:items-end">
+                  <p className="text-right">
+                    <span className="block text-xs text-ink-2">Premio</span>
+                    <span className="flex items-center gap-1.5 text-lg font-bold tabular"><Trophy className="size-4 text-brand" />{t.prize}</span>
+                  </p>
+                  <ActionButton label="Inscribirme" done="Inscrito" />
                 </div>
-                <button type="button" className={`${greenBtn} w-full md:w-[134px]`}>
-                  Unirme
-                </button>
               </li>
             ))}
           </ul>
         </section>
-
-        <aside className="border-t-2 border-[#bdbdbd] pt-10 lg:border-l-2 lg:border-t-0 lg:pl-[22px] lg:pt-0">
-          <h2 className="mx-auto max-w-[281px] text-center text-[28px] font-medium leading-[44px] text-brand sm:text-[32px] lg:-mt-[16px]">
-            Ranking de equipos
-          </h2>
-          <ol className="mx-auto mt-[12px] max-w-[328px] space-y-[2px] overflow-hidden rounded-[16px] bg-[#f1f1f1] shadow-[0_4px_8px_rgba(0,0,0,0.12)]">
-            {ranking.map((r) => (
-              <li key={r.n} className="grid h-[68px] grid-cols-[66px_1fr_auto] items-center bg-white pl-[18px] pr-[18px] text-[20px] leading-[24px]">
-                <span className="tabular text-brand">{r.n}</span>
-                <span className="max-w-[110px]">{r.team}</span>
-                <span className={`tabular ${r.tone}`}>{r.pts}</span>
-              </li>
-            ))}
-          </ol>
+        <aside>
+          <div className="rounded-3xl bg-white p-6 shadow-card lg:sticky lg:top-28">
+            <h2 className="text-[22px] font-semibold">Ranking de equipos</h2>
+            <ol className="mt-4 divide-y divide-line-soft">
+              {ranking.map((r, i) => (
+                <li key={r.team} className="flex items-center gap-4 py-3">
+                  <span className={`grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold tabular ${medal[i] ?? "bg-surface-3"}`}>{i + 1}</span>
+                  <span className="flex-1 font-medium">{r.team}</span>
+                  <span className="text-sm font-semibold tabular">{r.pts} pts</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </aside>
       </main>
-    </>
+    </PageShell>
   );
 }

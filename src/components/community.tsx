@@ -1,182 +1,202 @@
-import Link from "next/link";
+"use client";
 
-/* ---------- Piezas compartidas de Explorar Jugadores / Equipos / Torneos ---------- */
+import { ChevronDown, Search, Star } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Logo } from "@/components/site/Header";
+
+/* ---------- Explorar (jugadores, equipos, torneos) ---------- */
 
 export function LevelBadge({ level }: { level: string }) {
+  const tone = level === "Avanzado" ? "bg-ink text-white" : level === "Intermedio" ? "bg-brand-50 text-brand-700" : "bg-surface-3 text-ink";
   return (
-    <p className="flex items-center gap-[6px] text-[16px] leading-[20px]">
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
-        <circle cx="12" cy="12" r="11" fill="#1e8a08" />
-        <path
-          d="M12 5.5l1.9 4 4.3.5-3.2 3 .9 4.3L12 15.1 8.1 17.3l.9-4.3-3.2-3 4.3-.5L12 5.5z"
-          fill="none"
-          stroke="#fff"
-          strokeWidth="1.6"
-          strokeLinejoin="round"
-        />
-      </svg>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>
+      <Star className="size-3 fill-current" strokeWidth={0} />
       {level}
-    </p>
+    </span>
   );
 }
 
-export function Chevron({ className = "", size = 22 }: { className?: string; size?: number }) {
+export function ExploreToolbar({ placeholder, filters }: { placeholder: string; filters: { label: string; options: string[] }[] }) {
+  const [values, setValues] = useState<Record<string, string>>({});
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className={`pointer-events-none ${className}`}>
-      <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <div className="mt-6 space-y-4">
+      <label className="flex h-14 items-center gap-3 rounded-full border border-line px-5 shadow-pill focus-within:border-ink">
+        <Search className="size-4 shrink-0" strokeWidth={2.4} />
+        <input type="search" placeholder={placeholder} className="w-full bg-transparent outline-none placeholder:text-ink-2" />
+      </label>
+      <div className="no-scrollbar flex gap-2 overflow-x-auto">
+        {filters.map((f) => {
+          const value = values[f.label];
+          return (
+            <label
+              key={f.label}
+              className={`relative flex h-10 shrink-0 items-center rounded-full border text-sm font-semibold transition-colors ${
+                value ? "border-ink bg-surface-2" : "border-line hover:border-ink"
+              }`}
+            >
+              <span className="sr-only">{f.label}</span>
+              <select
+                value={value ?? ""}
+                onChange={(e) => setValues((v) => ({ ...v, [f.label]: e.target.value }))}
+                className="h-full cursor-pointer appearance-none rounded-full bg-transparent pl-4 pr-9 outline-none"
+              >
+                <option value="">{f.label}</option>
+                {f.options.map((o) => (
+                  <option key={o}>{o}</option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 size-4" strokeWidth={2.2} />
+            </label>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
-export function FilterSelect({ id, label, options = [] }: { id: string; label: string; options?: string[] }) {
+export function ActionButton({ label, done }: { label: string; done: string }) {
+  const [sent, setSent] = useState(false);
   return (
-    <div className="relative">
-      <label htmlFor={id} className="sr-only">
+    <button
+      type="button"
+      onClick={() => setSent((v) => !v)}
+      aria-pressed={sent}
+      className={`press h-10 shrink-0 rounded-lg px-4 text-sm font-semibold transition-colors ${
+        sent ? "border border-line bg-surface-2 text-ink" : "bg-brand-gradient text-white hover:brightness-110"
+      }`}
+    >
+      {sent ? done : label}
+    </button>
+  );
+}
+
+export function CtaCard({ title, text, href, cta }: { title: string; text: string; href: string; cta: string }) {
+  return (
+    <div className="rounded-3xl bg-white p-6 shadow-card lg:sticky lg:top-28">
+      <h2 className="text-[22px] font-semibold leading-snug">{title}</h2>
+      <p className="mt-2 text-ink-2">{text}</p>
+      <Link href={href} className="press mt-6 grid h-12 place-items-center rounded-lg bg-ink font-semibold text-white hover:bg-black">
+        {cta}
+      </Link>
+    </div>
+  );
+}
+
+/* ---------- Formularios por pasos ---------- */
+
+const field =
+  "h-14 w-full rounded-xl border border-ink-3 bg-white px-4 text-base outline-none transition-[border-color,box-shadow] focus:border-ink focus:ring-1 focus:ring-ink";
+
+export function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children?: React.ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block font-semibold">
         {label}
       </label>
-      <select
-        id={id}
-        defaultValue=""
-        className="h-[38px] w-full appearance-none rounded-[4px] border border-[#5b5b5b] bg-white pl-[12px] pr-8 text-[16px] text-brand outline-none transition-shadow focus:shadow-[0_0_0_3px_rgba(22,116,3,0.18)]"
-      >
-        <option value="">{label}</option>
-        {options.map((o) => (
+      {children}
+      {hint && <p className="mt-1.5 text-sm text-ink-2">{hint}</p>}
+    </div>
+  );
+}
+
+export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} className={field} />;
+}
+
+export function Select({ id, value, options }: { id: string; value: string; options: string[] }) {
+  const all = options.includes(value) ? options : [value, ...options];
+  return (
+    <div className="relative">
+      <select id={id} defaultValue={value} className={`${field} appearance-none pr-10`}>
+        {all.map((o) => (
           <option key={o}>{o}</option>
         ))}
       </select>
-      <Chevron size={16} className="absolute right-[12px] top-1/2 -translate-y-1/2 text-[#3a3a3a]" />
+      <ChevronDown className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2" strokeWidth={2} />
     </div>
   );
 }
 
-export function SearchBox({ id, placeholder, className = "" }: { id: string; placeholder: string; className?: string }) {
+export function Chips({ name, options, initial }: { name: string; options: string[]; initial: string }) {
+  const [v, setV] = useState(initial);
   return (
-    <div className={className}>
-      <label htmlFor={id} className="sr-only">
-        {placeholder}
-      </label>
-      <input
-        id={id}
-        type="search"
-        placeholder={placeholder}
-        className="h-[58px] w-full rounded-[4px] border border-[#5b5b5b] bg-white px-[18px] text-[16px] outline-none transition-shadow placeholder:text-placeholder focus:shadow-[0_0_0_3px_rgba(22,116,3,0.18)]"
-      />
+    <div role="radiogroup" aria-label={name} className="flex flex-wrap gap-2">
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          role="radio"
+          aria-checked={v === o}
+          onClick={() => setV(o)}
+          className={`press h-11 rounded-full border px-5 text-sm font-semibold transition-colors ${v === o ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}
+        >
+          {o}
+        </button>
+      ))}
     </div>
   );
 }
 
-export const greenBtn =
-  "grid h-[54px] place-items-center rounded-[4px] bg-brand text-[20px] text-white transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.97]";
-
-export function CallToAction({ question, href }: { question: string; href: string }) {
-  return (
-    <div className="flex flex-col items-center text-center">
-      <p className="max-w-[282px] text-[28px] font-medium leading-[39px] sm:text-[32px]">{question}</p>
-      <Link href={href} className={`${greenBtn} mt-[46px] w-[184px]`}>
-        Comenzar
-      </Link>
-    </div>
-  );
-}
-
-/* ---------- Formularios (Disponibilidad, Crear Equipo, Crear Torneo) ---------- */
-
-const control =
-  "h-[60px] w-full rounded-[6px] border border-[#3f3f3f] bg-white pl-[18px] text-[16px] text-black outline-none transition-shadow placeholder:text-black focus:border-brand focus:shadow-[0_0_0_3px_rgba(22,116,3,0.18)]";
-
-function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
-  return (
-    <label htmlFor={htmlFor} className="mb-[16px] block text-[20px] font-medium leading-[24px]">
-      {children}
-    </label>
-  );
-}
-
-export function CalendarIcon() {
-  return (
-    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden className="pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2">
-      <rect x="3" y="4.5" width="18" height="16" rx="2.5" stroke="#000" strokeWidth="1.6" />
-      <path d="M3 9.5h18M8 3v3M16 3v3" stroke="#000" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M7 13h2M11 13h2M15 13h2M7 16.5h2M11 16.5h2M15 16.5h2" stroke="#000" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export function TextField({
-  id,
-  label,
-  defaultValue,
-  placeholder,
-  icon,
+/** Pantalla de formulario con barra de progreso y pie fijo (patrón de alta guiada). */
+export function StepPage({
+  title,
+  subtitle,
+  step = 1,
+  steps = 1,
+  backHref,
+  backLabel = "Atrás",
+  nextHref,
+  nextLabel,
+  children,
 }: {
-  id: string;
-  label?: string;
-  defaultValue?: string;
-  placeholder?: string;
-  icon?: boolean;
+  title: string;
+  subtitle?: string;
+  step?: number;
+  steps?: number;
+  backHref: string;
+  backLabel?: string;
+  nextHref: string;
+  nextLabel: string;
+  children: React.ReactNode;
 }) {
+  const router = useRouter();
   return (
-    <div>
-      {label && <Label htmlFor={id}>{label}</Label>}
-      <div className="relative">
-        <input id={id} defaultValue={defaultValue} placeholder={placeholder} aria-label={label ? undefined : placeholder} className={`${control} ${icon ? "pr-12" : ""}`} />
-        {icon && <CalendarIcon />}
-      </div>
+    <div className="flex min-h-dvh flex-col">
+      <header className="flex h-20 items-center justify-between px-6 md:px-12">
+        <Logo />
+        <Link href={backHref} className="press rounded-full border border-line px-4 py-2 text-sm font-semibold hover:border-ink">
+          Guardar y salir
+        </Link>
+      </header>
+      <form
+        className="flex flex-1 flex-col"
+        onSubmit={(e) => {
+          e.preventDefault();
+          router.push(nextHref);
+        }}
+      >
+        <main className="mx-auto w-full max-w-[640px] flex-1 px-6 pb-16 pt-6 md:pt-12">
+          {steps > 1 && <p className="text-sm font-semibold text-ink-2">Paso {step} de {steps}</p>}
+          <h1 className="mt-1 text-[32px] font-bold leading-tight tracking-[-0.025em]">{title}</h1>
+          {subtitle && <p className="mt-2 text-lg text-ink-2">{subtitle}</p>}
+          <div className="mt-10 space-y-8">{children}</div>
+        </main>
+        <footer className="sticky bottom-0 bg-white">
+          <div className="h-1.5 bg-surface-3">
+            <div className="h-full bg-ink transition-[width] duration-500 ease-[var(--ease-out-expo)]" style={{ width: `${(step / steps) * 100}%` }} />
+          </div>
+          <div className="flex items-center justify-between px-6 py-4 md:px-12">
+            <Link href={backHref} className="rounded-lg px-2 py-2 font-semibold underline hover:bg-surface-3">
+              {backLabel}
+            </Link>
+            <button type="submit" className="press h-12 rounded-lg bg-ink px-8 font-semibold text-white hover:bg-black">
+              {nextLabel}
+            </button>
+          </div>
+        </footer>
+      </form>
     </div>
-  );
-}
-
-export function SelectField({ id, label, value, options }: { id: string; label: string; value: string; options: string[] }) {
-  const all = options.includes(value) ? options : [value, ...options];
-  return (
-    <div>
-      <Label htmlFor={id}>{label}</Label>
-      <div className="relative">
-        <select id={id} defaultValue={value} className={`${control} appearance-none pl-[26px] pr-12`}>
-          {all.map((o) => (
-            <option key={o}>{o}</option>
-          ))}
-        </select>
-        <Chevron size={26} className="absolute right-[14px] top-1/2 -translate-y-1/2 text-black" />
-      </div>
-    </div>
-  );
-}
-
-export function FormActions({
-  cancel,
-  cancelHref,
-  submit,
-  submitHref,
-  submitWidth = "w-[234px]",
-  className = "",
-}: {
-  cancel: string;
-  cancelHref: string;
-  submit: string;
-  submitHref: string;
-  submitWidth?: string;
-  className?: string;
-}) {
-  const base =
-    "grid h-[52px] place-items-center rounded-[6px] text-[20px] text-white transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.97]";
-  return (
-    <div className={`flex flex-wrap justify-center gap-[24px] ${className}`}>
-      <Link href={cancelHref} className={`${base} w-[198px] bg-[#b80000]`}>
-        {cancel}
-      </Link>
-      <Link href={submitHref} className={`${base} ${submitWidth} bg-brand`}>
-        {submit}
-      </Link>
-    </div>
-  );
-}
-
-export function FormPage({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <main className="mx-auto max-w-[1441px] px-4 pb-16 pt-8 sm:px-6 lg:pl-[222px] lg:pr-[227px] lg:pt-[34px]">
-      <h1 className="text-[32px] font-medium leading-[49px] text-brand sm:text-[40px] lg:ml-[2px]">{title}</h1>
-      {children}
-    </main>
   );
 }

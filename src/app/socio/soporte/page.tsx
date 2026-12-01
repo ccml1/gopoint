@@ -1,45 +1,40 @@
-import { Faq } from "@/components/Faq";
-import { IconMail, IconPhone, IconWhatsapp } from "@/components/socio/icons";
+import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Faq } from "@/components/site/Faq";
+import { PageTitle, panel } from "@/components/socio/ui";
+
+export const metadata = { title: "Soporte" };
 
 const faqs = [
-  { q: "¿Cómo gestiono las reservas de mi cancha?", a: "Desde Reservas puedes ver la grilla del día por cancha, crear una nueva reserva o revisar el detalle de cada turno." },
-  { q: "¿Cómo cambio los horarios de disponibilidad de mi cancha?", a: "En Mis canchas, entra a Editar y ajusta los horarios disponibles de cada cancha." },
-  { q: "¿Cómo obtengo reportes o estadísticas de mis reservas?", a: "El Dashboard muestra tus reservas, ingresos y cancelaciones del mes, junto con la estadística mensual." },
-  { q: "¿Puedo modificar mi cancha?", a: "Sí. Usa Editar en Mis canchas para cambiar dirección, tarifa y servicios, o Deshabilitar para pausarla." },
-  { q: "¿Dónde encuentro ayuda adicional o documentación?", a: "Escríbenos al correo o por WhatsApp y te ayudamos con lo que necesites." },
+  { q: "¿Cómo gestiono las reservas de mi cancha?", a: "En Reservas ves el calendario del día por cancha; desde ahí creas reservas nuevas o revisas el detalle de cada turno." },
+  { q: "¿Cómo cambio los horarios de disponibilidad?", a: "En Mis canchas, entra a Editar y ajusta los horarios disponibles de cada cancha." },
+  { q: "¿Dónde veo reportes de mis reservas?", a: "La pestaña Hoy muestra reservas, ingresos y cancelaciones del mes, con la evolución mensual de ingresos." },
+  { q: "¿Puedo pausar una cancha?", a: "Sí. En Mis canchas usa Pausar y la cancha dejará de recibir reservas hasta que la actives otra vez." },
+  { q: "¿Dónde encuentro ayuda adicional?", a: "Escríbenos por correo o WhatsApp y te respondemos en el día." },
 ];
 
 const contact = [
-  { Icon: IconPhone, text: "+ 51 987654321", href: "tel:+51987654321", w: "lg:w-[282px]" },
-  { Icon: IconMail, text: "Soporte@gmail.com", href: "mailto:Soporte@gmail.com", w: "lg:w-[294px]" },
-  { Icon: IconWhatsapp, text: "Escríbenos por whatsapp", href: "https://wa.me/51987654321", w: "lg:w-[328px]" },
+  { Icon: Phone, t: "Llámanos", d: "+51 987 654 321", href: "tel:+51987654321" },
+  { Icon: Mail, t: "Escríbenos", d: "soporte@gopoint.pe", href: "mailto:soporte@gopoint.pe" },
+  { Icon: MessageCircle, t: "WhatsApp", d: "Respuesta en minutos", href: "https://wa.me/51987654321" },
 ];
 
-export default function SoportePage() {
+export default function Soporte() {
   return (
-    <div className="lg:pb-[56px] lg:pl-[88px] lg:pr-[90px] lg:pt-[32px]">
-      <h1 className="text-[32px] font-bold leading-[48px] text-brand sm:text-[40px]">Soporte</h1>
-      <p className="mt-[4px] text-[16px] sm:text-[18px]">
-        Si tienes problemas con la pagina web comunicate a los siguientes numero o correo electronico.
-      </p>
-
-      <div className="mt-6 flex flex-wrap gap-4 lg:ml-[28px] lg:mt-[38px] lg:gap-x-[96px] lg:[&>*:nth-child(3)]:ml-[-22px]">
-        {contact.map(({ Icon, text, href, w }) => (
-          <a
-            key={text}
-            href={href}
-            className={`flex h-[78px] items-center gap-[20px] rounded-[8px] border border-[#e3e3e3] bg-white px-[34px] text-[18px] shadow-[0_4px_4px_rgba(0,0,0,0.25)] transition-shadow hover:shadow-[0_6px_10px_rgba(0,0,0,0.22)] ${w}`}
-          >
-            <Icon />
-            <span className="max-w-[160px] leading-[22px] sm:max-w-none">{text}</span>
+    <>
+      <PageTitle title="Soporte" subtitle="¿Tienes problemas con la plataforma? Contáctanos por el canal que prefieras." />
+      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        {contact.map(({ Icon, t, d, href }) => (
+          <a key={t} href={href} className={`${panel} press p-5 transition-shadow hover:shadow-card`}>
+            <Icon className="size-7" strokeWidth={1.6} />
+            <p className="mt-6 font-semibold">{t}</p>
+            <p className="text-sm text-ink-2">{d}</p>
           </a>
         ))}
       </div>
-
-      <h2 className="mt-10 text-center text-[32px] font-medium leading-[48px] text-brand sm:text-[40px] lg:mt-[42px]">Preguntas frecuentes</h2>
-      <div className="mx-auto mt-[22px] max-w-[902px]">
-        <Faq items={faqs} compact className="" />
+      <h2 className="mt-14 text-[22px] font-semibold">Preguntas frecuentes</h2>
+      <div className="mt-4 max-w-3xl">
+        <Faq items={faqs} />
       </div>
-    </div>
+    </>
   );
 }

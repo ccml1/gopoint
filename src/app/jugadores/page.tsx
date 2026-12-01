@@ -1,59 +1,60 @@
-import { CallToAction, FilterSelect, LevelBadge, SearchBox, greenBtn } from "@/components/community";
-import { Header } from "@/components/Header";
+import { Clock3, MapPin } from "lucide-react";
+import { ActionButton, CtaCard, ExploreToolbar, LevelBadge } from "@/components/community";
+import { PageShell } from "@/components/site/PageShell";
 import { user } from "@/lib/data";
 
-export const metadata = { title: "Explorar Jugadores · GoPoint" };
+export const metadata = { title: "Explorar jugadores" };
 
 const players = [
-  { name: "Juan Perez", pos: "Delantero", level: "Avanzado", when: "Disponible hoy: 7:00pm - 10:00pm", zone: "La Molina" },
-  { name: "Esteban Torres", pos: "Arquero", level: "Intermedio", when: "Disponible hoy: 11:00am - 8:00pm", zone: "Callao" },
-  { name: "Esteban Torres", pos: "Defensa", level: "Intermedio", when: "Disponible hoy: 10:00am - 3:00pm", zone: "Santa Anita" },
+  { name: "Juan Pérez", pos: "Delantero", level: "Avanzado", when: "Hoy, 7:00 p. m. – 10:00 p. m.", zone: "La Molina" },
+  { name: "Esteban Torres", pos: "Arquero", level: "Intermedio", when: "Hoy, 11:00 a. m. – 8:00 p. m.", zone: "Callao" },
+  { name: "Diego Ramos", pos: "Defensa", level: "Intermedio", when: "Hoy, 10:00 a. m. – 3:00 p. m.", zone: "Santa Anita" },
+  { name: "Lucía Fernández", pos: "Mediocampista", level: "Principiante", when: "Mañana, 6:00 p. m. – 9:00 p. m.", zone: "Surco" },
 ];
 
 export default function JugadoresPage() {
   return (
-    <>
-      <Header variant="user" active="/jugadores" showName={false} />
-      <main className="mx-auto grid max-w-[1441px] gap-12 px-4 pb-16 pt-8 sm:px-6 lg:grid-cols-[990px_1fr] lg:gap-0 lg:pl-[42px] lg:pr-[41px] lg:pt-[34px]">
+    <PageShell>
+      <main className="mx-auto grid max-w-[1280px] gap-10 [&>*]:min-w-0 px-6 py-10 md:px-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16 lg:py-14">
         <section>
-          <h1 className="text-[32px] font-medium leading-[49px] text-brand sm:text-[40px]">Explorar Jugadores</h1>
-          <SearchBox id="buscar-jugador" placeholder="Busca por nombre, posicion, nivel ...." className="mt-[18px]" />
-          <div className="mt-[10px] grid grid-cols-2 gap-[12px] md:grid-cols-4">
-            <FilterSelect id="deporte" label="Deporte" options={["Futbol", "Voley", "Basquet"]} />
-            <FilterSelect id="nivel" label="Nivel de juego" options={["Principiante", "Intermedio", "Avanzado"]} />
-            <FilterSelect id="horario" label="Horario" options={["Mañana", "Tarde", "Noche"]} />
-            <FilterSelect id="zona" label="Zona" options={["La Molina", "Callao", "Santa Anita"]} />
-          </div>
-
-          <ul className="mt-[36px] space-y-[18px] lg:mr-[28px]">
-            {players.map((p, i) => (
-              <li
-                key={i}
-                className="grid grid-cols-[56px_1fr] items-center gap-x-4 gap-y-3 rounded-[4px] border border-black px-[14px] py-[10px] sm:grid-cols-[70px_190px_1fr] md:h-[90px] md:grid-cols-[70px_204px_230px_196px_184px] md:gap-x-0 md:py-0 md:pr-[30px]"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={user.avatar} alt="" width={70} height={70} className="size-[56px] rounded-full object-cover sm:size-[70px]" />
-                <div className="md:pl-[34px]">
-                  <p className="text-[22px] font-medium leading-[29px] sm:text-[24px]">{p.name}</p>
-                  <p className="mt-[6px] text-[16px] leading-[20px]">{p.pos}</p>
-                </div>
-                <div className="col-span-2 sm:col-span-1">
+          <h1 className="text-[32px] font-bold tracking-[-0.025em]">Jugadores disponibles</h1>
+          <p className="mt-1 text-ink-2">Completa tu partido con gente que quiere jugar hoy.</p>
+          <ExploreToolbar
+            placeholder="Busca por nombre, posición o nivel"
+            filters={[
+              { label: "Deporte", options: ["Fútbol", "Vóley", "Básquet"] },
+              { label: "Nivel", options: ["Principiante", "Intermedio", "Avanzado"] },
+              { label: "Horario", options: ["Mañana", "Tarde", "Noche"] },
+              { label: "Zona", options: ["La Molina", "Callao", "Santa Anita", "Surco"] },
+            ]}
+          />
+          <ul className="mt-8 grid gap-4 md:grid-cols-2">
+            {players.map((p) => (
+              <li key={p.name} className="flex flex-col rounded-2xl border border-line p-5 transition-shadow hover:shadow-card">
+                <div className="flex items-center gap-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={user.avatar} alt="" width={56} height={56} className="size-14 rounded-full object-cover" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-lg font-semibold">{p.name}</p>
+                    <p className="text-sm text-ink-2">{p.pos}</p>
+                  </div>
                   <LevelBadge level={p.level} />
-                  <p className="mt-[6px] max-w-[207px] text-[16px] leading-[20px]">{p.when}</p>
                 </div>
-                <p className="text-[16px] md:text-center">{p.zone}</p>
-                <button type="button" className={`${greenBtn} w-full sm:w-[184px]`}>
-                  Invitar al juego
-                </button>
+                <ul className="mt-4 space-y-1.5 text-sm text-ink-2">
+                  <li className="flex items-center gap-2"><Clock3 className="size-4" />{p.when}</li>
+                  <li className="flex items-center gap-2"><MapPin className="size-4" />{p.zone}</li>
+                </ul>
+                <div className="mt-5 flex justify-end">
+                  <ActionButton label="Invitar al partido" done="Invitación enviada" />
+                </div>
               </li>
             ))}
           </ul>
         </section>
-
-        <aside className="flex items-center justify-center border-t-2 border-[#bdbdbd] pt-12 lg:mb-[148px] lg:mt-[66px] lg:border-l-2 lg:border-t-0 lg:pb-[30px] lg:pt-0">
-          <CallToAction question="¿Estás disponible para unirte a un juego?" href="/disponibilidad" />
+        <aside>
+          <CtaCard title="¿Estás disponible para jugar?" text="Publica tu disponibilidad y deja que los equipos te encuentren." href="/disponibilidad" cta="Publicar mi disponibilidad" />
         </aside>
       </main>
-    </>
+    </PageShell>
   );
 }

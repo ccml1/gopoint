@@ -1,27 +1,30 @@
-import { FormActions, FormPage, SelectField, TextField } from "@/components/community";
-import { Header } from "@/components/Header";
+import { Chips, Field, Select, StepPage, TextInput } from "@/components/community";
 
-export const metadata = { title: "Crear Equipo · GoPoint" };
+export const metadata = { title: "Crear equipo" };
 
 export default function CrearEquipoPage() {
   return (
-    <>
-      <Header variant="user" active="/equipos" showName={false} />
-      <FormPage title="Crear Equipo">
-        <form className="mt-[16px]">
-          <TextField id="nombre" label="Nombre del Equipo" placeholder="Nombre del Equipo" />
-          <div className="mt-[20px] grid gap-x-[52px] gap-y-[26px] md:grid-cols-2">
-            <SelectField id="zona" label="Zona o distrito" value="La Molina" options={["Surco", "Callao", "Santa Anita"]} />
-            <SelectField id="deporte" label="Deporte" value="Futbol" options={["Voley", "Basquet"]} />
-            <SelectField id="jugadores" label="Jugadores" value="5" options={["7", "11"]} />
-            <SelectField id="nivel" label="Nivel Minimo" value="Ninguno" options={["Principiante", "Intermedio", "Avanzado"]} />
-          </div>
-          <div className="mt-[25px]">
-            <TextField id="mensaje" label="Mensaje personal (opcional)" defaultValue="Busco gente para hacer equipo. Gracias :)" />
-          </div>
-          <FormActions cancel="Cancelar" cancelHref="/equipos" submit="Crear" submitHref="/equipos" className="mt-[36px]" />
-        </form>
-      </FormPage>
-    </>
+    <StepPage title="Crea tu equipo" subtitle="Dale un nombre y cuéntanos qué tipo de jugadores buscas." backHref="/equipos" nextHref="/equipos" nextLabel="Crear equipo">
+      <Field id="nombre" label="Nombre del equipo">
+        <TextInput id="nombre" required placeholder="Ej. Los Galácticos de La Molina" />
+      </Field>
+      <div className="grid gap-8 sm:grid-cols-2">
+        <Field id="zona" label="Zona o distrito">
+          <Select id="zona" value="La Molina" options={["Surco", "Callao", "Santa Anita"]} />
+        </Field>
+        <Field id="deporte" label="Deporte">
+          <Select id="deporte" value="Fútbol" options={["Vóley", "Básquet"]} />
+        </Field>
+      </div>
+      <Field id="jugadores" label="Jugadores por equipo">
+        <Chips name="Jugadores por equipo" options={["5", "7", "11"]} initial="5" />
+      </Field>
+      <Field id="nivel" label="Nivel mínimo">
+        <Chips name="Nivel mínimo" options={["Ninguno", "Principiante", "Intermedio", "Avanzado"]} initial="Ninguno" />
+      </Field>
+      <Field id="mensaje" label="Mensaje (opcional)">
+        <TextInput id="mensaje" defaultValue="Busco gente para armar equipo. ¡Gracias!" />
+      </Field>
+    </StepPage>
   );
 }

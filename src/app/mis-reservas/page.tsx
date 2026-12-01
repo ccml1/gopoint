@@ -1,83 +1,99 @@
+import { CalendarDays, Clock3, MapPin, Search } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { Header } from "@/components/Header";
+import { PageShell } from "@/components/site/PageShell";
+import { buttonClass } from "@/components/ui/Button";
+import { courts, formatSoles } from "@/lib/data";
 
-export const metadata = { title: "Mis Reservas · GoPoint" };
+export const metadata = { title: "Mis reservas" };
 
-const rows = [
-  { n: "#002", dir: "Deportop Sede Javier Prado, La Molina", turno: "Noche", horario: "9:00 pm - 10:00 pm", tarifa: "$1050" },
-  { n: "#002", dir: "Deportop Sede Javier Prado, La Molina", turno: "Noche", horario: "9:00 pm - 10:00 pm", tarifa: "$1050" },
+const upcoming = [
+  { code: "GP-002", court: courts[0], date: "Sábado 15 de marzo", time: "20:00 – 21:00", turno: "Noche", total: 101, status: "Confirmada" },
+  { code: "GP-007", court: courts[4], date: "Miércoles 19 de marzo", time: "19:00 – 20:30", turno: "Noche", total: 113.5, status: "Pago pendiente" },
+];
+const past = [
+  { code: "GP-001", court: courts[1], date: "8 de marzo", time: "18:00", total: 101 },
+  { code: "GP-000", court: courts[3], date: "1 de marzo", time: "10:00", total: 181 },
 ];
 
-function Eye() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M15.58 12A3.58 3.58 0 1 1 12 8.42 3.576 3.576 0 0 1 15.58 12Z" stroke="#f2994a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M12 20.27c3.53 0 6.82-2.08 9.11-5.68.9-1.41.9-3.78 0-5.19-2.29-3.6-5.58-5.68-9.11-5.68S5.18 5.8 2.89 9.4c-.9 1.41-.9 3.78 0 5.19 2.29 3.6 5.58 5.68 9.11 5.68Z" stroke="#f2994a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-// Pantallas "Mis Reservas" y "Mis Reservas 2" (?menu=abierto).
+// "Mis Reservas" y "Mis Reservas 2" (?menu=abierto).
 export default async function MisReservasPage({ searchParams }: { searchParams: Promise<{ menu?: string }> }) {
   const { menu } = await searchParams;
   return (
-    <>
-      <Header variant="user" nav={false} hideHostLink menuOpen={menu === "abierto"} key={menu ?? "base"} />
-      <main className="mx-auto max-w-[1441px] px-4 pb-24 pt-8 sm:px-6 lg:px-[109px] lg:pt-[42px]">
-        <h1 className="text-[30px] font-semibold leading-[44px] text-brand sm:text-[36px] lg:ml-[65px]">Mis Reservas</h1>
-
-        <form role="search" action="/mis-reservas" className="mt-[29px] flex h-[59px] w-full max-w-[909px] items-center rounded-[32px] bg-white shadow-[0_4px_4px_rgba(0,0,0,0.25)] lg:ml-[65px]">
-          <label htmlFor="q" className="sr-only">
-            Nombre de Cancha
+    <PageShell menuOpen={menu === "abierto"} menuKey={menu ?? "base"}>
+      <main className="mx-auto max-w-[1120px] px-6 py-10 md:px-10 lg:py-14">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h1 className="text-[32px] font-bold tracking-[-0.025em]">Mis reservas</h1>
+          <label className="flex h-12 w-full items-center gap-3 rounded-full border border-line px-5 shadow-pill focus-within:border-ink sm:w-80">
+            <Search className="size-4 shrink-0" strokeWidth={2.4} />
+            <input placeholder="Buscar por cancha o código" className="w-full bg-transparent text-sm outline-none placeholder:text-ink-2" />
           </label>
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden className="ml-[20px] shrink-0">
-            <circle cx="11" cy="11" r="7" stroke="#979797" strokeWidth="2" />
-            <path d="M20 20l-4-4" stroke="#979797" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <input id="q" name="q" placeholder="Nombre de Cancha" className="ml-[16px] h-full min-w-0 flex-1 bg-transparent text-[18px] outline-none placeholder:text-placeholder sm:text-[24px]" />
-          <button
-            type="submit"
-            className="flex h-full shrink-0 items-center gap-[8px] rounded-[32px] bg-brand-btn px-[22px] text-[18px] font-bold text-white transition-[filter] hover:brightness-110 sm:w-[175px] sm:justify-center sm:text-[24px]"
-          >
-            Buscar
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </form>
-
-        <div className="mt-[86px] overflow-x-auto">
-          <table className="w-full min-w-[900px] border-collapse text-center text-[14px]">
-            <thead>
-              <tr className="font-bold">
-                <th className="w-[240px] pb-[16px] pl-[69px] font-bold">Nº Cancha</th>
-                <th className="w-[192px] pb-[16px] font-bold">Direccion</th>
-                <th className="w-[182px] pb-[16px] font-bold">Turno</th>
-                <th className="w-[156px] pb-[16px] font-bold">Horario</th>
-                <th className="w-[90px] pb-[16px] font-bold">Tarifa</th>
-                <th className="pb-[16px] font-bold">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r, i) => (
-                <tr key={i} className={i === 0 ? "bg-[#f7f6fe]" : ""}>
-                  <td className="tabular h-[58px] pl-[69px]">{r.n}</td>
-                  <td className="px-2 text-left text-[10px] leading-[13px]">{r.dir}</td>
-                  <td>{r.turno}</td>
-                  <td className="tabular">{r.horario}</td>
-                  <td className="tabular">{r.tarifa}</td>
-                  <td>
-                    <Link href="/pago/resumen" className="inline-flex min-h-[40px] items-center gap-[12px] rounded-full px-3 transition-colors hover:bg-black/5">
-                      <Eye />
-                      Ver Detalles
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
+
+        <h2 className="mt-10 text-[22px] font-semibold">Próximas</h2>
+        <div className="mt-5 grid gap-6 lg:grid-cols-2">
+          {upcoming.map((r) => (
+            <article key={r.code} className="overflow-hidden rounded-2xl border border-line shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+              <div className="flex flex-col sm:flex-row">
+                <div className="relative aspect-[16/9] sm:aspect-auto sm:w-48 sm:shrink-0">
+                  <Image src={r.court.images[0]} alt="" fill sizes="(min-width: 640px) 192px, 100vw" className="object-cover" />
+                </div>
+                <div className="flex-1 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-semibold leading-snug">{r.court.name}</h3>
+                      <p className="text-sm text-ink-2">{r.court.sport} · Código {r.code}</p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                        r.status === "Confirmada" ? "bg-brand-50 text-brand-700" : "bg-warning-50 text-warning"
+                      }`}
+                    >
+                      {r.status}
+                    </span>
+                  </div>
+                  <ul className="mt-4 space-y-1.5 text-sm">
+                    <li className="flex items-center gap-2"><CalendarDays className="size-4 text-ink-2" />{r.date}</li>
+                    <li className="flex items-center gap-2"><Clock3 className="size-4 text-ink-2" />{r.time} · {r.turno}</li>
+                    <li className="flex items-center gap-2"><MapPin className="size-4 text-ink-2" />{r.court.district}</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
+                <p className="text-sm">
+                  Total <b className="tabular">{formatSoles(r.total)}</b>
+                </p>
+                <div className="flex gap-2">
+                  <Link href={`/canchas/${r.court.slug}`} className={buttonClass("ghost", "sm", "underline")}>
+                    Ver cancha
+                  </Link>
+                  <Link href="/pago/resumen" className={buttonClass(r.status === "Confirmada" ? "outline" : "dark", "sm")}>
+                    {r.status === "Confirmada" ? "Ver detalles" : "Completar pago"}
+                  </Link>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <h2 className="mt-14 text-[22px] font-semibold">Pasadas</h2>
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {past.map((r) => (
+            <li key={r.code}>
+              <Link href={`/canchas/${r.court.slug}`} className="press group flex items-center gap-4 rounded-xl p-2 hover:bg-surface-2">
+                <span className="relative size-16 shrink-0 overflow-hidden rounded-lg">
+                  <Image src={r.court.images[0]} alt="" fill sizes="64px" className="object-cover" />
+                </span>
+                <span className="min-w-0 text-sm">
+                  <span className="block truncate font-semibold">{r.court.name}</span>
+                  <span className="block text-ink-2">{r.date} · {r.time}</span>
+                  <span className="block font-semibold underline">Reservar de nuevo</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </main>
-    </>
+    </PageShell>
   );
 }

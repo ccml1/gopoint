@@ -1,69 +1,80 @@
+import { CalendarCheck, HeartHandshake, ShieldCheck } from "lucide-react";
 import Image from "next/image";
-import { Header } from "@/components/Header";
+import { PageShell } from "@/components/site/PageShell";
+import { ButtonLink } from "@/components/ui/Button";
+import { PHOTOS } from "@/lib/data";
 
-export const metadata = { title: "¿Quienes somos? · GoPoint" };
+export const metadata = { title: "¿Quiénes somos?" };
 
-// Foto tomada del render del prototipo (provisional hasta exportar el asset original desde Figma).
-const PHOTO = "/figma/quienes/balon.png";
-
-function Photo({ backdrop }: { backdrop: "left" | "right" }) {
-  return (
-    <div className="relative mx-auto aspect-square w-full max-w-[420px]">
-      <div
-        aria-hidden
-        className={`absolute rounded-[24px] bg-brand ${
-          backdrop === "left" ? "-bottom-[27px] -left-[48px] h-[99%] w-[104%]" : "-bottom-[40px] -right-[41px] h-[99%] w-[104.5%]"
-        }`}
-      />
-      <Image src={PHOTO} alt="Balón de fútbol entrando en el arco" fill sizes="(min-width:1024px) 420px, 80vw" className="relative object-cover" />
-    </div>
-  );
-}
+const values = [
+  { Icon: CalendarCheck, t: "Reservar sin llamar", d: "Disponibilidad real por hora y pago en línea con tarjeta, Yape o Plin." },
+  { Icon: ShieldCheck, t: "Confianza con evidencia", d: "Fotos, reseñas de jugadores y políticas claras antes de pagar." },
+  { Icon: HeartHandshake, t: "Comunidad", d: "Completa tu partido, arma un equipo o inscríbete en un torneo." },
+];
 
 export default function QuienesSomosPage() {
   return (
-    <>
-      <Header variant="user" nav={false} hideHostLink />
-      <main className="mx-auto max-w-[1441px] overflow-hidden px-6 pb-[117px] sm:px-10 lg:px-0">
-        <section className="pt-12 lg:pl-[185px] lg:pr-[290px] lg:pt-[102px]">
-          <h1 className="text-[40px] font-semibold leading-[1.2] text-brand-strong sm:text-[58px]">¿Quienes somos?</h1>
-          <div className="mt-8 space-y-[22px] text-[18px] font-medium leading-[29px] sm:text-[24px] lg:mt-[54px] lg:max-w-[966px]">
-            <p>
-              Somos una plataforma diseñada para que los deportistas puedan reservar una cancha de una manera rápido,
-              sencilla y segura.
+    <PageShell>
+      <main>
+        <section className="mx-auto grid max-w-[1120px] items-center gap-10 px-6 py-12 md:px-10 lg:grid-cols-2 lg:py-20">
+          <div>
+            <p className="font-semibold text-brand">¿Quiénes somos?</p>
+            <h1 className="mt-3 text-[40px] font-bold leading-[1.05] tracking-[-0.03em] md:text-[56px]">
+              Hacemos que jugar sea más simple
+            </h1>
+            <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-ink-2">
+              GoPoint es una plataforma para que los deportistas reserven una cancha de manera rápida, sencilla y segura. Creemos en el poder del deporte
+              para conectar personas, fomentar un estilo de vida saludable y crear experiencias inolvidables.
             </p>
-            <p>
-              En GoPoint, creemos en el poder del deporte para conectar personas, fomentar un estilo de vida saludable y
-              crear experiencias inolvidables.
-            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink href="/">Explorar canchas</ButtonLink>
+              <ButtonLink href="/registro?rol=socio" variant="outline">
+                Pon tu cancha en GoPoint
+              </ButtonLink>
+            </div>
+          </div>
+          <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-surface-3 lg:aspect-square">
+            <Image src={PHOTOS.noche} alt="Jugadores en una cancha sintética de noche" fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
         </section>
 
-        <section className="mt-16 grid items-center gap-14 lg:mt-[133px] lg:grid-cols-[420px_404px] lg:gap-[116px] lg:pl-[233px]">
-          <Photo backdrop="left" />
-          <div className="lg:-mt-[60px]">
-            <h2 className="text-[28px] font-semibold text-brand sm:text-[36px]">Nuestro Proposito</h2>
-            <p className="mt-6 text-[18px] font-medium leading-[29px] sm:text-[24px] lg:mt-[52px]">
-              Transformar un día común en una experiencia deportiva inolvidable, conectando a las personas a través del
-              juego y la pasión por el deporte.
-            </p>
+        <section className="border-y border-line-soft bg-surface-2">
+          <div className="mx-auto grid max-w-[1120px] gap-10 px-6 py-14 md:grid-cols-3 md:px-10">
+            {values.map(({ Icon, t, d }) => (
+              <div key={t}>
+                <Icon className="size-8 text-brand" strokeWidth={1.6} />
+                <h2 className="mt-4 text-lg font-semibold">{t}</h2>
+                <p className="mt-1 text-ink-2">{d}</p>
+              </div>
+            ))}
           </div>
         </section>
 
-        <section className="mt-20 grid items-start gap-14 lg:mt-[18px] lg:grid-cols-[568px_420px] lg:gap-[72px] lg:pl-[146px]">
-          <div className="order-2 lg:order-1 lg:pt-[85px]">
-            <h2 className="text-[28px] font-semibold text-brand sm:text-[36px]">Nuestra Vision</h2>
-            <p className="mt-6 text-[18px] font-medium leading-[29px] sm:text-[24px] lg:ml-[46px] lg:mt-[24px]">
-              Ser la primera opción en reservas deportivas, conectando jugadores con las mejores canchas y promoviendo un
-              estilo de vida saludable a través del deporte. Queremos hacer que jugar sea más simple, divertido y sin
-              complicaciones.
-            </p>
-          </div>
-          <div className="order-1 lg:order-2 lg:ml-[46px]">
-            <Photo backdrop="right" />
-          </div>
+        <section className="mx-auto max-w-[1120px] space-y-16 px-6 py-16 md:px-10 lg:py-24">
+          {[
+            {
+              t: "Nuestro propósito",
+              d: "Transformar un día común en una experiencia deportiva inolvidable, conectando a las personas a través del juego y la pasión por el deporte.",
+              img: PHOTOS.balon,
+            },
+            {
+              t: "Nuestra visión",
+              d: "Ser la primera opción en reservas deportivas, conectando jugadores con las mejores canchas y promoviendo un estilo de vida saludable a través del deporte. Queremos que jugar sea más simple, divertido y sin complicaciones.",
+              img: PHOTOS.atardecer,
+            },
+          ].map((b, i) => (
+            <div key={b.t} className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
+              <div className={`relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface-3 ${i % 2 ? "md:order-2" : ""}`}>
+                <Image src={b.img} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+              </div>
+              <div>
+                <h2 className="text-[32px] font-bold tracking-[-0.025em]">{b.t}</h2>
+                <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-ink-2">{b.d}</p>
+              </div>
+            </div>
+          ))}
         </section>
       </main>
-    </>
+    </PageShell>
   );
 }

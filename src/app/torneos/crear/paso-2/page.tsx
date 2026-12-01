@@ -1,28 +1,30 @@
-import { FormActions, FormPage, SelectField, TextField } from "@/components/community";
-import { Header } from "@/components/Header";
+import { Chips, Field, StepPage, TextInput } from "@/components/community";
 
-export const metadata = { title: "Crear Torneo · GoPoint" };
+export const metadata = { title: "Crear torneo" };
 
 export default function CrearTorneoPaso2Page() {
   return (
-    <>
-      <Header variant="user" active="/torneos" showName={false} />
-      <FormPage title="Crear Torneo">
-        <form className="mt-[16px]">
-          <div className="grid gap-x-[52px] gap-y-[24px] md:grid-cols-2">
-            <TextField id="fecha" label="Fecha" defaultValue="28/07/25" icon />
-            <span className="hidden md:block" />
-            <TextField id="inicio" label="Hora de inicio" defaultValue="5:00 pm" icon />
-            <TextField id="final" label="Hora de final" defaultValue="8:00 pm" icon />
-            <TextField id="costo" label="Costo de inscripcion(Por equipo)" defaultValue="S/. 150" />
-            <SelectField id="visibilidad" label="Visibilidad" value="Publico" options={["Privado"]} />
-          </div>
-          <div className="mt-[25px]">
-            <TextField id="mensaje" label="Mensaje personal (opcional)" defaultValue="Participa en este gran torneo. Gracias :)" />
-          </div>
-          <FormActions cancel="Regresar" cancelHref="/torneos/crear" submit="Terminar" submitHref="/torneos" className="mt-[36px]" />
-        </form>
-      </FormPage>
-    </>
+    <StepPage title="Fecha, horario e inscripción" step={2} steps={2} backHref="/torneos/crear" backLabel="Atrás" nextHref="/torneos" nextLabel="Publicar torneo">
+      <Field id="fecha" label="Fecha">
+        <TextInput id="fecha" type="date" defaultValue="2025-07-28" />
+      </Field>
+      <div className="grid gap-8 sm:grid-cols-2">
+        <Field id="inicio" label="Hora de inicio">
+          <TextInput id="inicio" type="time" defaultValue="17:00" />
+        </Field>
+        <Field id="final" label="Hora de fin">
+          <TextInput id="final" type="time" defaultValue="20:00" />
+        </Field>
+      </div>
+      <Field id="costo" label="Inscripción por equipo (S/)">
+        <TextInput id="costo" inputMode="numeric" defaultValue="150" />
+      </Field>
+      <Field id="visibilidad" label="Visibilidad">
+        <Chips name="Visibilidad" options={["Público", "Solo con invitación"]} initial="Público" />
+      </Field>
+      <Field id="mensaje" label="Mensaje para los equipos (opcional)">
+        <TextInput id="mensaje" defaultValue="Participa en este gran torneo. ¡Te esperamos!" />
+      </Field>
+    </StepPage>
   );
 }

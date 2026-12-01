@@ -1,78 +1,82 @@
-import { IconCheckCircle, IconChevron, IconSearch, IconXFilled } from "@/components/socio/icons";
+"use client";
 
-const resumen = [
-  { label: "Pago efectivo", value: "S/300" },
-  { label: "Yape / Plin", value: "S/550" },
-  { label: "Tarjetas", value: "S/250" },
+import { Search } from "lucide-react";
+import { useState } from "react";
+import { PageTitle, StatusBadge, panel } from "@/components/socio/ui";
+
+const summary = [
+  { label: "Efectivo", value: "S/ 300" },
+  { label: "Yape / Plin", value: "S/ 550" },
+  { label: "Tarjetas", value: "S/ 250" },
 ];
-
 const pagos = [
-  { estado: "Pago completo", tone: "text-brand-btn", cancha: "Cancha 1", cliente: "Anthony Rodriguez", pago: "S/ 100" },
-  { estado: "Pendiente", tone: "text-[#e2c21f]", cancha: "Cancha 2", cliente: "Manuel Prado", pago: "S/ 60" },
-  { estado: "Cancelado", tone: "text-[#e5262b]", cancha: "Cancha 3", cliente: "Alfredo Salas", pago: "S/ 80" },
-  { estado: "Pago completo", tone: "text-brand-btn", cancha: "Cancha 1", cliente: "Marcelo Valdez", pago: "S/ 100" },
+  { id: "GP-114", fecha: "03/04/2025", cancha: "Cancha 1", cliente: "Anthony Rodríguez", monto: "S/ 100", estado: "Pago completo" },
+  { id: "GP-113", fecha: "03/04/2025", cancha: "Cancha 2", cliente: "Manuel Prado", monto: "S/ 60", estado: "Pendiente" },
+  { id: "GP-112", fecha: "03/04/2025", cancha: "Cancha 3", cliente: "Alfredo Salas", monto: "S/ 80", estado: "Cancelado" },
+  { id: "GP-111", fecha: "03/04/2025", cancha: "Cancha 1", cliente: "Marcelo Valdez", monto: "S/ 100", estado: "Pago completo" },
 ];
+const filters = ["Todos", "Pago completo", "Pendiente", "Cancelado"];
 
-const control =
-  "h-[44px] w-full rounded-[6px] border border-[#5f5f5f] bg-white pl-[14px] text-[18px] outline-none transition-shadow focus:border-brand focus:shadow-[0_0_0_3px_rgba(22,116,3,0.15)] sm:text-[20px]";
-
-export default function PagosPage() {
+export default function Pagos() {
+  const [f, setF] = useState("Todos");
+  const [q, setQ] = useState("");
+  const rows = pagos.filter((p) => (f === "Todos" || p.estado === f) && (p.cliente + p.id).toLowerCase().includes(q.toLowerCase()));
   return (
-    <div className="lg:pb-[60px] lg:pl-[66px] lg:pr-[78px] lg:pt-[32px]">
-      <h1 className="text-[32px] font-bold leading-[48px] text-brand sm:text-[40px] lg:ml-[2px]">Pagos</h1>
-
-      <div className="mt-4 grid gap-6 sm:grid-cols-3 lg:ml-[86px] lg:mt-[18px] lg:grid-cols-[272px_272px_272px] lg:gap-x-[82px]">
-        {resumen.map((r) => (
-          <div key={r.label} className="flex h-[106px] flex-col items-center justify-center rounded-[6px] border border-[#e3e3e3] shadow-[0_4px_4px_rgba(0,0,0,0.25)]">
-            <p className="text-[18px] sm:text-[20px]">{r.label}</p>
-            <p className="tabular text-[30px] font-medium leading-[36px] sm:text-[32px]">{r.value}</p>
+    <>
+      <PageTitle title="Pagos" subtitle="Total cobrado este mes: S/ 1,100" />
+      <dl className="mt-8 grid gap-4 sm:grid-cols-3">
+        {summary.map((s) => (
+          <div key={s.label} className={`${panel} p-5`}>
+            <dt className="text-sm text-ink-2">{s.label}</dt>
+            <dd className="mt-2 text-[28px] font-bold tabular">{s.value}</dd>
           </div>
+        ))}
+      </dl>
+
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-[22px] font-semibold">Pagos realizados</h2>
+        <label className="flex h-11 w-full items-center gap-2 rounded-full border border-line px-4 focus-within:border-ink sm:w-72">
+          <Search className="size-4" strokeWidth={2.4} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente o código" className="w-full bg-transparent text-sm outline-none" />
+        </label>
+      </div>
+      <div role="tablist" aria-label="Estado del pago" className="mt-4 flex gap-2 overflow-x-auto no-scrollbar">
+        {filters.map((x) => (
+          <button key={x} type="button" role="tab" aria-selected={f === x} onClick={() => setF(x)} className={`press h-9 shrink-0 rounded-full border px-4 text-sm font-semibold ${f === x ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}>
+            {x}
+          </button>
         ))}
       </div>
 
-      <h2 className="mt-10 text-[32px] font-medium leading-[48px] text-brand sm:text-[40px] lg:ml-[2px] lg:mt-[36px]">Pagos realizados</h2>
-
-      <div className="mt-4 grid gap-3 sm:grid-cols-3 lg:mt-[34px] lg:grid-cols-[262px_262px_262px] lg:gap-x-[58px]">
-        {[
-          { id: "estado", label: "Estado", opts: ["Estado", "Pago completo", "Pendiente", "Cancelado"] },
-          { id: "fecha", label: "Fecha", opts: ["Fecha", "03/04/2025"] },
-        ].map((f) => (
-          <div key={f.id} className="relative">
-            <label htmlFor={f.id} className="sr-only">{f.label}</label>
-            <select id={f.id} className={`${control} appearance-none`}>
-              {f.opts.map((o) => (
-                <option key={o}>{o}</option>
+      <div className={`${panel} mt-5 overflow-x-auto`}>
+        <table className="w-full min-w-[680px] text-left text-sm">
+          <thead className="border-b border-line text-ink-2">
+            <tr>
+              {["Código", "Fecha", "Cancha", "Cliente", "Monto", "Estado", ""].map((h) => (
+                <th key={h} className="px-5 py-3 font-semibold">{h}</th>
               ))}
-            </select>
-            <IconChevron size={26} className="pointer-events-none absolute right-[12px] top-1/2 -translate-y-1/2" />
-          </div>
-        ))}
-        <div className="relative">
-          <label htmlFor="buscar-pago" className="sr-only">Buscar</label>
-          <input id="buscar-pago" placeholder="Buscar" className={`${control} pr-10 placeholder:text-black`} />
-          <IconSearch size={20} className="pointer-events-none absolute right-[14px] top-1/2 -translate-y-1/2" />
-        </div>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line-soft">
+            {rows.map((p) => (
+              <tr key={p.id} className="transition-colors hover:bg-surface-2">
+                <td className="px-5 py-4 font-semibold tabular">{p.id}</td>
+                <td className="px-5 py-4 tabular">{p.fecha}</td>
+                <td className="px-5 py-4">{p.cancha}</td>
+                <td className="px-5 py-4">{p.cliente}</td>
+                <td className="px-5 py-4 font-semibold tabular">{p.monto}</td>
+                <td className="px-5 py-4"><StatusBadge status={p.estado} /></td>
+                <td className="px-5 py-4 text-right"><button type="button" className="font-semibold underline">Ver detalle</button></td>
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={7} className="px-5 py-10 text-center text-ink-2">No hay pagos con ese filtro.</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
-
-      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:mt-[38px] lg:grid-cols-[250px_250px_250px_250px] lg:gap-x-[44px]">
-        {pagos.map((p, i) => (
-          <article key={i} className="flex h-[302px] flex-col rounded-[24px] border border-[#e3e3e3] px-[28px] pb-[18px] pt-[14px] shadow-[0_4px_4px_rgba(0,0,0,0.25)]">
-            <p className={`flex items-center gap-[8px] text-[16px] ${p.tone}`}>
-              {p.estado === "Cancelado" ? <IconXFilled /> : <IconCheckCircle />}
-              {p.estado}
-            </p>
-            <dl className="mt-[10px] space-y-[6px] pl-[16px] text-[16px] leading-[20px]">
-              <div><dt>Fecha:</dt><dd className="tabular font-bold">03/04/2025</dd></div>
-              <div><dt>Cancha:</dt><dd className="font-bold">{p.cancha}</dd></div>
-              <div><dt>Cliente:</dt><dd className="font-bold">{p.cliente}</dd></div>
-              <div><dt>Pago:</dt><dd className="tabular font-bold">{p.pago}</dd></div>
-            </dl>
-            <button type="button" className="mt-auto h-[38px] rounded-[6px] bg-brand text-[18px] text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.98]">
-              Ver detalle
-            </button>
-          </article>
-        ))}
-      </div>
-    </div>
+    </>
   );
 }
